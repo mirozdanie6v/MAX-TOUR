@@ -20,7 +20,7 @@ Recorded from the public interface on 2026-11-30 (Asia/Bangkok). This browsing w
 
 The root `main` source is the React/TypeScript implementation. The public URL currently serves the standalone v28 interface. Its source is available under [`standalone-v28` on `production/max-tour-multilingual`](https://github.com/mirozdanie6v/MAX-TOUR/tree/production/max-tour-multilingual/standalone-v28). Treat source and deployment variants separately.
 
-![MAX-TOUR system overview](https://raw.githubusercontent.com/mirozdanie6v/viiversion/main/docs/assets/architecture/MAX-TOUR.svg)
+![MAX-TOUR system overview](https://raw.githubusercontent.com/mirozdanie6v/viiversion/main/docs/assets/architecture/MAX-TOUR.svg?v=20261130.1)
 
 [Editable Mermaid source](https://github.com/mirozdanie6v/viiversion/blob/main/docs/assets/architecture/MAX-TOUR.mmd)
 
