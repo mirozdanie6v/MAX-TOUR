@@ -1,6 +1,6 @@
 ![MAX-TOUR — VIIVERSION engineering portfolio](https://raw.githubusercontent.com/mirozdanie6v/viiversion/refs/heads/main/docs/assets/max-tour-cover.svg)
 
-# MAX TOUR — Full-stack Telegram Mini App Demo
+# MAX TOUR — Travel booking & operations demo
 
 **Full-stack interactive demo** — Travel booking and connected customer, manager, admin and owner workflows with persistent demo data and server-side pricing.
 
@@ -8,13 +8,24 @@
 
 <p><a href="https://max-tour.viiversion.com/"><img src="https://raw.githubusercontent.com/mirozdanie6v/viiversion/refs/heads/viiversion/site_assets/cases/max-tour.webp" width="680" alt="MAX TOUR product screenshot"></a></p>
 
+## Recorded walkthrough
+
+[![Recorded max-tour interface](https://raw.githubusercontent.com/mirozdanie6v/viiversion/main/docs/assets/demos/max-tour.webp)](https://github.com/mirozdanie6v/viiversion/blob/main/docs/assets/demos/max-tour.gif)
+
+[Open the short animation](https://github.com/mirozdanie6v/viiversion/blob/main/docs/assets/demos/max-tour.gif) · [Scenario and recording notes](https://github.com/mirozdanie6v/viiversion/tree/main/docs/assets/demos)
+
+Recorded from the public interface on 2026-11-30 (Asia/Bangkok). This browsing walkthrough stops before submitting customer data, bookings or payments. The static preview keeps animation downloads optional.
+
 ## System overview
+
+The root `main` source is the React/TypeScript implementation. The public URL currently serves the standalone v28 interface. Its source is available under [`standalone-v28` on `production/max-tour-multilingual`](https://github.com/mirozdanie6v/MAX-TOUR/tree/production/max-tour-multilingual/standalone-v28). Treat source and deployment variants separately.
 
 ```mermaid
 flowchart LR
-  A[Tourist / manager / admin / owner] --> B[React Mini App]
-  B --> C[Cloudflare Worker API]
-  C --> D[D1 session and order data]
+  A["Root main: React UI"] --> B["src/worker/index.ts"]
+  B --> C["D1: root migrations"]
+  D["Standalone v28 interface"] --> E["Standalone Worker API"]
+  E --> F["Dedicated demo D1"]
 ```
 
 **Local verification:** `npm run typecheck` · `npm test` · `npm run build`
@@ -23,7 +34,7 @@ flowchart LR
 
 ---
 
-Production: https://max-tour.viiversion.com/
+Public demo: https://max-tour.viiversion.com/
 Health: https://max-tour.viiversion.com/api/health
 
 ## Stack
@@ -118,14 +129,16 @@ Money is stored in integer minor units. SQL user values use prepared statements.
 ## Local development
 
 ```bash
-npm install
+npm ci
+npm run db:migrate:local
+npm run db:seed:local
 npm run typecheck
 npm test
 npm run build
 npm run dev
 ```
 
-Apply local migrations with Wrangler using the project `wrangler.jsonc`. Verified seed lives in `seed/verified-max-tour-data.sql` and is idempotent.
+Use Node.js 22 and npm. These commands target the root React implementation and only local D1. The standalone deployment has its own package, Worker configuration and migrations; follow its README when reproducing the public v28 UI. Never substitute remote migrations for the local commands above. Verified root seed lives in `seed/verified-max-tour-data.sql`.
 
 ## Real vs simulated
 
@@ -167,7 +180,7 @@ The frontend calls `window.Telegram?.WebApp?.ready()` and `expand()` when availa
 
 ## Deployment
 
-The source of truth is `mirozdanie6v/MAX-TOUR@main`. Cloudflare deployment is executed by a shared GitHub Actions runner in `mirozdanie6v/rusinfocenter` because that repository already holds the authorized Cloudflare secrets for the `viiversion.com` account. The runner checks out only this repository's `main`, runs CI/migrations/seed/deploy and verifies the production domain.
+The root React implementation is `mirozdanie6v/MAX-TOUR@main`; the standalone v28 source is maintained separately as linked above. The following describes the root/shared deployment workflow, not proof that the public v28 domain is built from the current root commit. Cloudflare deployment is executed by a shared GitHub Actions runner in `mirozdanie6v/rusinfocenter` because that repository already holds the authorized Cloudflare secrets for the `viiversion.com` account. The runner checks out only this repository's `main`, runs CI/migrations/seed/deploy and verifies the production domain.
 
 No Cloudflare secret value is committed here.
 
