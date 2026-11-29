@@ -1,4 +1,27 @@
+![MAX-TOUR — VIIVERSION engineering portfolio](https://raw.githubusercontent.com/mirozdanie6v/viiversion/refs/heads/main/docs/assets/max-tour-cover.svg)
+
 # MAX TOUR — Full-stack Telegram Mini App Demo
+
+**Full-stack interactive demo** — Travel booking and connected customer, manager, admin and owner workflows with persistent demo data and server-side pricing.
+
+[![GitHub Actions CI](https://github.com/mirozdanie6v/MAX-TOUR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mirozdanie6v/MAX-TOUR/actions/workflows/ci.yml) · [Open application](https://max-tour.viiversion.com/) · [Engineering portfolio](https://github.com/mirozdanie6v/viiversion) · [Engineering standards](https://github.com/mirozdanie6v/viiversion/blob/main/docs/engineering-handbook.md)
+
+<p><a href="https://max-tour.viiversion.com/"><img src="https://raw.githubusercontent.com/mirozdanie6v/viiversion/refs/heads/viiversion/site_assets/cases/max-tour.webp" width="680" alt="MAX TOUR product screenshot"></a></p>
+
+## System overview
+
+```mermaid
+flowchart LR
+  A[Tourist / manager / admin / owner] --> B[React Mini App]
+  B --> C[Cloudflare Worker API]
+  C --> D[D1 session and order data]
+```
+
+**Local verification:** `npm run typecheck` · `npm test` · `npm run build`
+
+[Workflow history](https://github.com/mirozdanie6v/MAX-TOUR/actions) · [Security contact](https://github.com/mirozdanie6v/viiversion/blob/main/SECURITY.md)
+
+---
 
 Production: https://max-tour.viiversion.com/
 Health: https://max-tour.viiversion.com/api/health
