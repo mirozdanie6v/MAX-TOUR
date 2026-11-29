@@ -20,13 +20,9 @@ Recorded from the public interface on 2026-11-30 (Asia/Bangkok). This browsing w
 
 The root `main` source is the React/TypeScript implementation. The public URL currently serves the standalone v28 interface. Its source is available under [`standalone-v28` on `production/max-tour-multilingual`](https://github.com/mirozdanie6v/MAX-TOUR/tree/production/max-tour-multilingual/standalone-v28). Treat source and deployment variants separately.
 
-```mermaid
-flowchart LR
-  A["Root main: React UI"] --> B["src/worker/index.ts"]
-  B --> C["D1: root migrations"]
-  D["Standalone v28 interface"] --> E["Standalone Worker API"]
-  E --> F["Dedicated demo D1"]
-```
+![MAX-TOUR system overview](https://raw.githubusercontent.com/mirozdanie6v/viiversion/main/docs/assets/architecture/MAX-TOUR.svg)
+
+[Editable Mermaid source](https://github.com/mirozdanie6v/viiversion/blob/main/docs/assets/architecture/MAX-TOUR.mmd)
 
 **Local verification:** `npm run typecheck` · `npm test` · `npm run build`
 
