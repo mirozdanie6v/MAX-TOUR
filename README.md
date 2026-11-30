@@ -192,3 +192,9 @@ Production deployment is considered successful only after:
 - homepage smoke succeeds.
 
 For current remaining work see GitHub Issue #1 and `docs/CLIENT_PROMISE_AUDIT.md`.
+
+
+<!-- viiversion-case-library -->
+## Portfolio case
+
+[Product purpose, user journey and engineering evidence](https://github.com/mirozdanie6v/viiversion/blob/main/docs/cases/max-tour.md) · [All VIIVERSION cases](https://github.com/mirozdanie6v/viiversion/blob/main/docs/cases/README.md)
