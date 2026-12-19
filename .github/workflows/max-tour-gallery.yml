@@ -41,11 +41,11 @@ jobs:
           async function capture(name,action){try{await action();await p.waitForTimeout(1200);const text=await p.locator('body').innerText();if(/[А-Яа-яЁё]{2,}/.test(text))throw Error('Visible Cyrillic text remains');if(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)||/\+\d[\d ()-]{8,}/.test(text))throw Error('Potential personal data');await p.screenshot({path:out+'/'+name+'.png'});report.push({name,status:'captured'});}catch(e){report.push({name,status:'failed',error:String(e)});}}
           async function home(){await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForTimeout(1500);}
           async function catalogue(){await home();await click(/^(Catalogue|Catalog|Tours|Choose a tour|Choose tour|Каталог)$/i);}
-          async function details(){await catalogue();await click(/^(Details|More details|View details|Подробнее)$/i);}
+          async function details(){await catalogue();try{await click(/^(Details|More details|View details|Learn more|Read more|Tour details|More|Подробнее)$/i);}catch(e){console.log('CATALOGUE DOM',await p.locator('body').innerText());const card=p.locator('[onclick*="Tour"], [onclick*="tour"], .tour-card').filter({visible:true}).first();await card.click({timeout:5000});await p.waitForTimeout(1000);}}
           await capture('01_Home_EN',home);
           await capture('02_Catalogue_EN',catalogue);
           await capture('03_Tour_Details_EN',details);
-          await capture('04_Booking_Checkout_EN',async()=>{await details();await click(/^(Book|Book now|Book tour|Забронировать)$/i);});
+          await capture('04_Booking_Checkout_EN',async()=>{await details();await click(/^(Book|Book now|Book tour|Book this tour|Booking|Reserve|Забронировать)$/i);});
           await capture('05_Admin_Dashboard_EN',()=>p.goto(base+'/admin/'));
           await capture('06_Director_Dashboard_EN',()=>p.goto(base+'/director/'));
           await capture('07_AI_Consultant_EN',async()=>{await home();await click(/^(AI Assistant|AI Consultant|ИИ-Помощник)$/i);});
