@@ -20,6 +20,18 @@ jobs:
           node-version: '22'
       - name: Build isolated application
         run: node standalone-v28/build.mjs
+      - name: Localize isolated dashboard build (partial dictionary)
+        run: |
+          node --input-type=module <<'LOCALE'
+          import fs from 'node:fs';
+          const pairs={"Кабинет администратора":"Admin dashboard","Кабинет директора":"Director dashboard","Экскурсионное бюро":"Tour agency","Операции":"Operations","Управление":"Management","Сегодня":"Today","Пульт управления":"Control center","Пульт директора":"Director overview","Переключение роли":"Switch role","Турист":"Traveler","Администратор":"Administrator","Админ":"Admin","Директор":"Director","Заказы, требующие внимания":"Orders requiring attention","Обзор":"Overview","Выезды":"Departures","Заказы":"Orders","Группы":"Groups","Запросы клиентов":"Customer requests","Клиенты":"Customers","Оплаты":"Payments","Каталог":"Catalogue","Задачи директора":"Director tasks","Уведомления":"Notifications","Аналитика":"Analytics","План и прогноз":"Plan and forecast","Города":"Cities","Экскурсии":"Tours","Группы и спрос":"Groups and demand","Деньги":"Finance","Клиенты и источники":"Customers and sources","Команда":"Team","Главные управленческие решения":"Key management decisions","Защищённый доступ сотрудников":"Secure staff access","Вход в админ-панель":"Admin sign-in","Создание администратора":"Create administrator","Рабочая почта":"Work email","Пароль":"Password","Войти":"Sign in","Имя сотрудника":"Staff name","Одноразовый код настройки":"One-time setup code","Создать администратора":"Create administrator","Данные клиентов и оплат доступны только сотрудникам с активной ролью.":"Customer and payment data are available only to authorized staff.","Первичная настройка выполняется один раз по секретному коду сервера.":"Initial setup requires a one-time server code.","Кабинет туриста":"Traveler dashboard","Не удалось загрузить кабинет":"Could not load dashboard","Повторить":"Retry","Поиск":"Search","Детали":"Details","Роль: директор":"Role: director","Открыть кабинет туриста":"Open traveler dashboard","Открыть кабинет администратора":"Open admin dashboard","Открыть кабинет директора":"Open director dashboard","Поиск заказа, клиента, тура...":"Search order, customer, tour...","Поиск города, тура, сегмента...":"Search city, tour, segment..."};
+          for(const file of ['admin/index.html','director/index.html','admin-app.js']){
+            const path='standalone-v28/dist/'+file;
+            let source=fs.readFileSync(path,'utf8');
+            for(const [ru,en] of Object.entries(pairs).sort((a,b)=>b[0].length-a[0].length)) source=source.split(ru).join(en);
+            fs.writeFileSync(path,source);
+          }
+          LOCALE
       - name: Install browser
         run: |
           npm install --no-save playwright@1.56.1
