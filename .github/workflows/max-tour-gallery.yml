@@ -1,0 +1,62 @@
+name: MAX TOUR marketplace screenshots
+on:
+  push:
+    branches: [technical/marketplace-screenshots-124250]
+    paths: ['.github/workflows/max-tour-gallery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/max-tour-multilingual
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated application
+        run: node standalone-v28/build.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Capture
+        run: |
+          python3 -m http.server 8765 --directory standalone-v28/dist >/tmp/max-tour-http.log 2>&1 &
+          cat > capture.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const out='gallery'; await fs.mkdir(out,{recursive:true});
+          const browser=await chromium.launch({headless:true});
+          const ctx=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US'});
+          await ctx.addInitScript(()=>localStorage.setItem('max-tour-locale-v1','en'));
+          await ctx.route('**/*',r=>{const q=r.request(); return !['GET','HEAD'].includes(q.method()) || /tracker\.js|\/api\//.test(q.url()) ? r.abort() : r.continue();});
+          const p=await ctx.newPage(), report=[];
+          const base='http://127.0.0.1:8765';
+          async function click(re){await p.getByText(re,{exact:true}).filter({visible:true}).first().click({timeout:7000});await p.waitForTimeout(1000);}
+          async function capture(name,action){try{await action();await p.waitForTimeout(1200);const text=await p.locator('body').innerText();if(/[А-Яа-яЁё]{2,}/.test(text))throw Error('Visible Cyrillic text remains');if(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)||/\+\d[\d ()-]{8,}/.test(text))throw Error('Potential personal data');await p.screenshot({path:out+'/'+name+'.png'});report.push({name,status:'captured'});}catch(e){report.push({name,status:'failed',error:String(e)});}}
+          async function home(){await p.goto(base,{waitUntil:'domcontentloaded'});await p.waitForTimeout(1500);}
+          async function catalogue(){await home();await click(/^(Catalogue|Catalog|Tours|Choose a tour|Choose tour|Каталог)$/i);}
+          async function details(){await catalogue();await click(/^(Details|More details|View details|Подробнее)$/i);}
+          await capture('01_Home_EN',home);
+          await capture('02_Catalogue_EN',catalogue);
+          await capture('03_Tour_Details_EN',details);
+          await capture('04_Booking_Checkout_EN',async()=>{await details();await click(/^(Book|Book now|Book tour|Забронировать)$/i);});
+          await capture('05_Admin_Dashboard_EN',()=>p.goto(base+'/admin/'));
+          await capture('06_Director_Dashboard_EN',()=>p.goto(base+'/director/'));
+          await capture('07_AI_Consultant_EN',async()=>{await home();await click(/^(AI Assistant|AI Consultant|ИИ-Помощник)$/i);});
+          await browser.close();await fs.writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+          EOF
+          node capture.mjs
+          cd gallery
+          zip -j MAX_TOUR_EN_Gallery.zip ./*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MAX_TOUR_EN_Gallery
+          path: gallery/
+          retention-days: 1
